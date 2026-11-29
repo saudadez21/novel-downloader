@@ -43,7 +43,7 @@ pip install -U novel-downloader
 如需启用 Web GUI:
 
 ```bash
-pip install novel-downloader[web-ui]
+pip install "novel-downloader[web-ui]"
 ```
 
 如需启用其它可选功能 (Web UI、图片转文字、额外后端等), 请参见: [安装指南](https://saudadez21.github.io/novel-downloader/guide/installation/)
@@ -106,8 +106,8 @@ cd novel-downloader
 
 pip install .
 # 或安装带可选功能:
-# pip install .[all]
-# pip install -e .[dev,all]
+# pip install ".[all]"
+# pip install -e ".[dev,all]"
 ```
 
 欢迎提交 Issue / PR。

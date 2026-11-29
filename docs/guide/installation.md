@@ -49,7 +49,7 @@ pip install .
 
 ## 可选功能与依赖说明
 
-`novel-downloader` 提供多个可选模块，可根据需要选择性安装。
+`novel-downloader` 提供多个可选模块，可根据需要选择性安装。在 zsh 中执行带方括号的安装命令时，请保留依赖项外的双引号，避免把方括号当成文件匹配模式。
 
 ### Web 图形界面 (可选)
 
@@ -58,7 +58,7 @@ Web GUI 基于 `NiceGUI`, 默认不会随主程序安装。
 如需使用 Web 图形界面, 请先安装对应可选依赖:
 
 ```bash
-pip install novel-downloader[web-ui]
+pip install "novel-downloader[web-ui]"
 ```
 
 启动 GUI：
@@ -84,7 +84,7 @@ novel-web --listen public
 支持 HTTP/1.1 与 HTTP/2:
 
 ```bash
-pip install httpx[http2]
+pip install "httpx[http2]"
 ```
 
 启用方式 (`settings.toml`):
@@ -138,7 +138,7 @@ OCR 分为两部分:
 (1) 安装扩展依赖
 
 ```bash
-pip install novel-downloader[image-utils]
+pip install "novel-downloader[image-utils]"
 ```
 
 这将安装:

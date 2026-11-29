@@ -86,7 +86,7 @@ pip install -U novel-downloader
 安装全部可选功能:
 
 ```bash
-pip install novel-downloader[all]
+pip install "novel-downloader[all]"
 ```
 
 更多安装方式见: [安装指南](guide/installation.md)。
@@ -149,7 +149,7 @@ Web GUI 依赖额外组件 (如 NiceGUI), 默认不会随主程序一起安装�
 **安装 Web GUI 依赖**
 
 ```bash
-pip install novel-downloader[web-ui]
+pip install "novel-downloader[web-ui]"
 ```
 
 > 若只需使用 CLI，可忽略此步骤。
@@ -245,7 +245,7 @@ cd novel-downloader
 
 pip install .
 # 或安装带可选功能:
-# pip install .[all]
+# pip install ".[all]"
 ```
 
 ---
