@@ -5,6 +5,8 @@ date: 2025-10-06
 
 # 哔哩轻小说 (linovelib) 分析笔记
 
+本文记录旧版页面与脚本。当前支持的入口和链接格式见[站点说明](../supported-sites/site-details/linovelib.md)。
+
 创建日期: 2025/05/25
 
 修改日期: 2025/10/06
