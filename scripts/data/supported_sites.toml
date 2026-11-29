@@ -512,14 +512,14 @@ hidden = false
 
 [sites.linovelib]
 name = "哔哩轻小说"
-homepage = "https://www.linovelib.com/"
-alt_domains = []
+homepage = "https://www.bilinovel.net/"
+alt_domains = ["https://tw.linovelib.com/"]
 site_status = "active"
 description = """
 收录最全更新最快的轻小说文库，动漫sf轻小说网站
 """
 
-languages = ["zh-CN"]
+languages = ["zh-CN", "zh-TW"]
 tags = ["轻小说", "转载站"]
 
 [sites.linovelib.supports]
@@ -530,32 +530,33 @@ search = "external"
 
 [[sites.linovelib.url_examples]]
 title = "Book URL"
-url = "https://www.linovelib.com/novel/2727.html"
-book_id = "2727"
+url = "https://www.bilinovel.net/novel/4990.html"
+book_id = "4990"
 hidden = false
 
 [[sites.linovelib.url_examples]]
 title = "TOC URL"
-url = "https://www.linovelib.com/novel/2727/catalog"
-book_id = "2727"
+url = "https://tw.linovelib.com/novel/4990/catalog"
+book_id = "4990"
 hidden = false
 
 [[sites.linovelib.url_examples]]
 title = "Volume URL"
-url = "https://www.linovelib.com/novel/2727/vol_296755.html"
-book_id = "2727"
+url = "https://www.bilinovel.net/novel/4990/vol_308392.html"
+book_id = "4990"
 hidden = false
 
 [[sites.linovelib.url_examples]]
 title = "Chapter URL"
-url = "https://www.linovelib.com/novel/2727/296757.html"
-book_id = "2727"
-chapter_id = "296757"
+url = "https://tw.linovelib.com/novel/4990/308393.html"
+book_id = "4990"
+chapter_id = "308393"
 hidden = false
 
 [[sites.linovelib.notes]]
 title = "其它说明"
 content = """
+* `locale_style = "simplified"` 使用简体入口，`locale_style = "traditional"` 使用繁体入口。
 * 请求过于频繁可能触发限制, 导致封禁或限流 (推荐请求间隔大于 2 秒)
 """
 

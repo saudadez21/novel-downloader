@@ -30,7 +30,6 @@ HTML_CSS_CHAPTER_PATH = RES / "styles" / "html_chapter.css"
 # JSON
 FANQIENOVEL_MAP_PATH = RES / "json" / "fanqienovel.json"
 HONGXIUZHAO_MAP_PATH = RES / "json" / "hongxiuzhao.json"
-LINOVELIB_MAP_PATH = RES / "json" / "linovelib.json"
 N69YUE_MAP_PATH = RES / "json" / "n69yue.json"
 XIGUASHUWU_MAP_PATH = RES / "json" / "xiguashuwu.json"
 YODU_MAP_PATH = RES / "json" / "yodu.json"

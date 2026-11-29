@@ -409,11 +409,11 @@ def extract_linovel(path: str, query: str) -> BookURLInfo | None:
     return None
 
 
-@register_extractor(["www.linovelib.com"])
+@register_extractor(["www.bilinovel.net", "tw.linovelib.com"])
 def extract_linovelib(path: str, query: str) -> BookURLInfo | None:
-    if m := re.search("^/novel/(\\d+)/(\\d+)\\.html$", path):
+    if m := re.search("^/novel/(\\d+)/(\\d+)(?:_\\d+)?\\.html$", path):
         return _make_info("linovelib", m.group(1), m.group(2))
-    if m := re.search("^/novel/(\\d+)/vol_\\d+\\.html$", path):
+    if m := re.search("^/novel/(\\d+)/(?:catalog/?|vol_\\d+\\.html)$", path):
         return _make_info("linovelib", m.group(1), None)
     if m := re.search("^/novel/(\\d+)\\.html$", path):
         return _make_info("linovelib", m.group(1), None)
