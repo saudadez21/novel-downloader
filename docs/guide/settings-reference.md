@@ -39,7 +39,7 @@
 | 后端名称     | 说明                                                | 依赖安装                    |
 | ----------- | --------------------------------------------------- | -------------------------- |
 | `aiohttp`   | 默认后端, 基于 `aiohttp` 的异步 HTTP 客户端           | -                          |
-| `httpx`     | 现代异步 HTTP 客户端, 支持 HTTP/1.1 与 HTTP/2         | `pip install httpx[http2]` |
+| `httpx`     | 现代异步 HTTP 客户端, 支持 HTTP/1.1 与 HTTP/2         | `pip install "httpx[http2]"` |
 | `curl_cffi` | 基于 `libcurl` 的实现, 支持浏览器仿真 (`impersonate`) | `pip install curl_cffi`    |
 
 > **扩展参数**
@@ -95,7 +95,7 @@
 若启用了 `enable_ocr`, 需安装额外的图像处理依赖
 
 ```bash
-pip install novel-downloader[image-utils]
+pip install "novel-downloader[image-utils]"
 ```
 
 OCR 功能依赖 `PaddleOCR` 及其模型, 请参考安装指南:

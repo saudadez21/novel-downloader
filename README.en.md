@@ -43,7 +43,7 @@ pip install -U novel-downloader
 Install with Web UI support:
 
 ```bash
-pip install novel-downloader[web-ui]
+pip install "novel-downloader[web-ui]"
 ```
 
 For all optional features (Web UI, OCR, image-to-text, extra backends, exporters, etc.), refer to the [Full Installation Guide](https://saudadez21.github.io/novel-downloader/guide/installation/).
@@ -102,8 +102,8 @@ cd novel-downloader
 
 pip install .
 # Optional:
-# pip install .[all]
-# pip install -e .[dev,all]
+# pip install ".[all]"
+# pip install -e ".[dev,all]"
 ```
 
 Translations (optional):
