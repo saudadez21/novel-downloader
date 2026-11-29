@@ -211,6 +211,7 @@ __marimo__/
 tests/data/
 dev/
 debug/
+/settings.toml
 novel_cache/
 raw_data/
 downloads/

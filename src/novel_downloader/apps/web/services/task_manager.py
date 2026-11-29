@@ -240,6 +240,7 @@ class TaskManager:
                     client.export_book,
                     BookConfig(book_id=current_task.book_id),
                     cfg=self._adapter.get_exporter_config(current_task.site),
+                    formats=self._adapter.get_export_fmt(current_task.site),
                     ui=WebExportUI(current_task),
                 )
                 current_task.status = Status.COMPLETED
