@@ -233,10 +233,10 @@ def page_history() -> None:
             pager_area.clear()
             if total_pages > 1:
 
-                def _on_page_change(e: ValueChangeEventArguments) -> None:
+                def _on_page_change(e: ValueChangeEventArguments[int | None]) -> None:
                     nonlocal page
                     try:
-                        page = int(e.value)
+                        page = int(e.value) if e.value is not None else 1
                     except Exception:
                         page = 1
                     _refresh()
@@ -251,19 +251,19 @@ def page_history() -> None:
                     ).props(f"max-pages={_PAGER_WIDTH} boundary-numbers ellipses")
 
         # Handlers
-        def _on_type_change(e: ValueChangeEventArguments) -> None:
+        def _on_type_change(e: ValueChangeEventArguments[TypeFilter]) -> None:
             nonlocal type_filter
             type_filter = e.value
             _recompute_from_cache()
             _refresh()
 
-        def _on_sort_key_change(e: ValueChangeEventArguments) -> None:
+        def _on_sort_key_change(e: ValueChangeEventArguments[SortKey]) -> None:
             nonlocal sort_by
             sort_by = e.value
             _recompute_from_cache()
             _refresh()
 
-        def _on_sort_order_change(e: ValueChangeEventArguments) -> None:
+        def _on_sort_order_change(e: ValueChangeEventArguments[SortOrder]) -> None:
             nonlocal sort_order, sorted_items, page
             new_order = e.value
             # Optimization: if only order changes, reverse current list
