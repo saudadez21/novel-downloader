@@ -279,9 +279,24 @@ msgstr "作者"
 
 #: src\novel_downloader\apps\cli\prompts.py:158
 msgid ""
-"Enter numbers (e.g. 1,3,5), 'a' for all, 'n' next, 'p' previous (Enter to "
+"Enter numbers (e.g. 1,3-5), 'a' for all, 'n' next, 'p' previous (Enter to "
 "cancel)"
-msgstr "输入序号 (如 1,3,5), 'a' 全选, 'n' 下一页, 'p' 上一页 (回车取消)"
+msgstr "输入序号 (如 1,3-5), 'a' 全选, 'n' 下一页, 'p' 上一页 (回车取消)"
+
+msgid "Manage locally cached books."
+msgstr "管理本地缓存的书籍。"
+
+msgid "Update cached books"
+msgstr "更新已缓存的书籍"
+
+msgid "Delete selected books from the cache"
+msgstr "清理所选书籍的缓存"
+
+msgid "Clear and download selected books again"
+msgstr "清理并重新下载所选书籍"
+
+msgid "Clear the entire site cache"
+msgstr "清理该站点的全部书籍缓存"
 
 #: src\novel_downloader\apps\cli\prompts.py:177
 msgid "Invalid input."

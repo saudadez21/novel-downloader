@@ -101,6 +101,19 @@ def select_site(raw_dir: Path, per_page: int = 10) -> str | None:
             return site_dirs[idx - 1].name
 
 
+def _book_indices(choice: str, total: int) -> list[int]:
+    """Parse one-based numbers and inclusive ranges before expanding them."""
+    selected: set[int] = set()
+    for token in choice.split(","):
+        first, separator, last = token.strip().partition("-")
+        start = int(first)
+        end = int(last) if separator else start
+        if not 1 <= start <= end <= total:
+            raise ValueError
+        selected.update(range(start, end + 1))
+    return sorted(selected)
+
+
 def select_books(raw_dir: Path, site: str, per_page: int = 10) -> list[str]:
     import json
 
@@ -146,18 +159,15 @@ def select_books(raw_dir: Path, site: str, per_page: int = 10) -> list[str]:
             page_rows,
         )
 
-        numeric_choices = [str(i) for i in range(start, end + 1)]
-        nav_choices = []
-        if page < total_pages:
-            nav_choices.append("n")
-        if page > 1:
-            nav_choices.append("p")
-
-        choice = ui.prompt_choice(
-            t(
-                "Enter numbers (e.g. 1,3,5), 'a' for all, 'n' next, 'p' previous (Enter to cancel)"  # noqa: E501
-            ),
-            numeric_choices + nav_choices + ["a"],
+        choice = (
+            ui.prompt(
+                t(
+                    "Enter numbers (e.g. 1,3-5), 'a' for all, 'n' next, 'p' previous "
+                    "(Enter to cancel)"
+                )
+            )
+            .strip()
+            .lower()
         )
 
         if choice == "":
@@ -170,16 +180,12 @@ def select_books(raw_dir: Path, site: str, per_page: int = 10) -> list[str]:
         if choice == "p" and page > 1:
             page -= 1
             continue
-        if "," in choice or choice in numeric_choices:
-            try:
-                idxs = sorted({int(s) for s in choice.split(",") if s.strip()})
-            except ValueError:
-                ui.warn(t("Invalid input."))
-                continue
-            if any(i < 1 or i > len(book_dirs) for i in idxs):
-                ui.warn(t("One or more indices out of range."))
-                continue
-            return [book_dirs[i - 1].name for i in idxs]
+        try:
+            idxs = _book_indices(choice, len(book_dirs))
+        except ValueError:
+            ui.warn(t("Invalid input."))
+            continue
+        return [book_dirs[i - 1].name for i in idxs]
 
 
 def select_search_result(

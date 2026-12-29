@@ -43,11 +43,21 @@ Commands:
   download    下载小说
   search      搜索小说
   export      导出已下载的小说
+  manage      管理本地缓存的书籍
   config      管理配置与语言
   clean       清理缓存与配置
 ```
 
 ---
+
+#### manage 子命令
+
+运行 `novel-cli manage`，或用 `novel-cli manage --config ./settings.toml` 指定配置。
+先从本地缓存选择站点，再按 `e` 导出、`u` 更新、`d` 清理所选书籍或 `r` 清理后重新下载。
+在书籍列表中输入 `1,3-5` 可以选择第 1、3、4、5 本，`a` 选择全部，回车取消。
+
+按 `s` 会请求清理所选站点的全部书籍缓存。所有清理操作均需确认。
+若取消清理或所选书籍仍有缓存，`r` 不会开始重新下载。
 
 #### 1. download 子命令
 
