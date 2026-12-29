@@ -11,7 +11,7 @@
 核心特性包括:
 
 * 异步下载与断点续传
-* 多格式导出 (TXT / EPUB / HTML)
+* 多格式导出 (TXT / EPUB / HTML / Markdown)
 * 文本清洗与增强流水线 (processors)
 * 可插拔站点解析器与处理器
 * 可编程 API

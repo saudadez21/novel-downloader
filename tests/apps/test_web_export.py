@@ -10,6 +10,7 @@ from novel_downloader.infra.persistence.chapter_storage import ChapterStorage
     ("settings", "expected_formats"),
     [
         ('[general.output]\nformats = ["txt"]', {"txt"}),
+        ('[general.output]\nformats = ["md"]', {"md"}),
         (
             '[general.output]\nformats = ["epub"]\n'
             '[sites.linovelib.output]\nformats = ["txt", "epub"]',
@@ -78,3 +79,12 @@ async def test_web_export_respects_configured_formats(
     }
     if "txt" in expected_formats:
         assert chapter_text in task.exported_paths["txt"].read_text(encoding="utf-8")
+    if "md" in expected_formats:
+        from novel_downloader.apps.web.pages import history
+
+        content = task.exported_paths["md"].read_text(encoding="utf-8")
+        assert content.startswith("# Sample Book\n")
+        assert "## First Chapter\n\n" + chapter_text in content
+        monkeypatch.setattr(history, "_OUTPUT_DIR", tmp_path / "downloads")
+        items = history._apply_filter(history._scan_files(), "md")
+        assert [item.name for item in items] == [task.exported_paths["md"].name]

@@ -5,6 +5,8 @@ novel_downloader.plugins.mixins.export_txt
 """
 
 import logging
+import re
+from functools import partialmethod
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -23,6 +25,25 @@ from novel_downloader.schemas import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _md_escape(line: str) -> str:
+    """Keep plain text from creating extra headings, links or HTML in Markdown."""
+    line = re.sub(r"([\\\[\]*_~|#<>&`])", r"\\\1", line.strip())
+    line = re.sub(r"^([-+=])", r"\\\1", line)
+    return re.sub(r"^(\d{1,9})([.)])(?=\s|$)", r"\1\\\2", line)
+
+
+def _md_block(heading: str, body: str) -> str:
+    lines = [heading]
+    lines.extend(_md_escape(line) for line in body.splitlines() if line.strip())
+    return "\n\n".join(lines) + "\n"
+
+
+def _md_section(text: str, level: int) -> str:
+    """The first line of a TXT section is its title, the rest is plain text."""
+    title, _, body = text.partition("\n")
+    return _md_block(f"{'#' * level} {_md_escape(title)}", body)
 
 
 if TYPE_CHECKING:
@@ -54,11 +75,12 @@ if TYPE_CHECKING:
 class ExportTxtMixin:
     """"""
 
-    def _export_book_txt(
+    def _export_text_book(
         self: "ExportTxtClientContext",
         book: BookConfig,
         cfg: ExporterConfig,
         *,
+        ext: str,
         stage: str | None = None,
         **kwargs: Any,
     ) -> list[Path]:
@@ -91,13 +113,19 @@ class ExportTxtMixin:
         name = book_info["book_name"]
         author = book_info.get("author") or ""
         header_txt = self._xp_txt_header(book_info, name, author)
+        markdown = ext == "md"
 
         # --- Build body by volumes & chapters ---
-        parts: list[str] = [header_txt]
+        parts = [_md_section(header_txt, 1) if markdown else header_txt]
         with ChapterStorage(raw_base, filename=f"chapter.{stage}.sqlite") as storage:
             for v_idx, volume in enumerate(vols, start=1):
                 vol_title = volume.get("volume_name") or f"卷 {v_idx}"
-                parts.append(self._xp_txt_volume_heading(vol_title, volume))
+                heading = self._xp_txt_volume_heading(vol_title, volume)
+                if markdown:
+                    # Keep volume metadata without adding a level to the outline.
+                    _, _, meta = heading.partition("\n")
+                    heading = _md_block(f"**{_md_escape(vol_title)}**", meta)
+                parts.append(heading)
 
                 # Collect chapter ids then batch fetch
                 cids = [
@@ -115,17 +143,18 @@ class ExportTxtMixin:
                         continue
 
                     ch = chap_map.get(cid)
-                    if not ch:
-                        if cfg.render_missing_chapter:
-                            parts.append(
-                                self._xp_txt_missing_chapter(
-                                    cid=cid,
-                                    chap_title=ch_title,
-                                )
-                            )
+                    if ch:
+                        if markdown and not (ch_title or ch.get("title")):
+                            ch_title = f"Chapter {cid}"
+                        section = self._xp_txt_chapter(ch_title, ch)
+                    elif cfg.render_missing_chapter:
+                        section = self._xp_txt_missing_chapter(
+                            cid=cid, chap_title=ch_title
+                        )
+                    else:
                         continue
 
-                    parts.append(self._xp_txt_chapter(ch_title, ch))
+                    parts.append(_md_section(section, 2) if markdown else section)
 
         final_text = "\n".join(parts)
 
@@ -135,27 +164,35 @@ class ExportTxtMixin:
             title=name,
             author=author,
             append_timestamp=cfg.append_timestamp,
-            ext="txt",
+            ext=ext,
         )
         out_path = self._output_dir / sanitize_filename(out_name)
 
         # --- Save final text ---
         result = write_file(content=final_text, filepath=out_path, on_exist="overwrite")
         logger.info(
-            "Exported TXT (site=%s, book=%s): %s", self._site, book_id, out_path
+            "Exported %s (site=%s, book=%s): %s",
+            ext.upper(),
+            self._site,
+            book_id,
+            out_path,
         )
         return [result]
 
-    def _export_chapter_txt(
+    _export_book_txt = partialmethod(_export_text_book, ext="txt")
+    _export_book_md = partialmethod(_export_text_book, ext="md")
+
+    def _export_text_chapter(
         self: "ExportTxtClientContext",
         book_id: str,
         chapter_id: str,
         cfg: ExporterConfig,
         *,
+        ext: str,
         stage: str | None = None,
         **kwargs: Any,
     ) -> Path | None:
-        """Export a single chapter into a TXT file."""
+        """Export a single chapter into a TXT or Markdown file."""
         raw_base = self._raw_data_dir / book_id
         if not raw_base.is_dir():
             return None
@@ -176,6 +213,8 @@ class ExportTxtMixin:
 
         chap_title = (chap.get("title") or f"chapter_{chapter_id}").strip()
         final_text = self._xp_txt_chapter(chap_title, chap)
+        if ext == "md":
+            final_text = _md_section(final_text, 1)
 
         # --- Output file name ---
         out_name = format_filename(
@@ -183,7 +222,7 @@ class ExportTxtMixin:
             title=chap_title,
             author="Unknown",
             append_timestamp=cfg.append_timestamp,
-            ext="txt",
+            ext=ext,
         )
         out_path = self._output_dir / sanitize_filename(out_name)
 
@@ -195,13 +234,17 @@ class ExportTxtMixin:
         )
 
         logger.info(
-            "Exported TXT chapter (site=%s, book=%s, chapter=%s): %s",
+            "Exported %s chapter (site=%s, book=%s, chapter=%s): %s",
+            ext.upper(),
             self._site,
             book_id,
             chapter_id,
             out_path,
         )
         return result
+
+    _export_chapter_txt = partialmethod(_export_text_chapter, ext="txt")
+    _export_chapter_md = partialmethod(_export_text_chapter, ext="md")
 
     def _xp_txt_header(self, book_info: BookInfoDict, name: str, author: str) -> str:
         """
