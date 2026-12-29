@@ -6,6 +6,7 @@ novel_downloader.apps.cli.commands.download
 """
 
 from argparse import ArgumentParser, Namespace
+from dataclasses import replace
 from pathlib import Path
 
 from novel_downloader.apps.cli import ui
@@ -39,6 +40,11 @@ class DownloadCmd(Command):
         )
         parser.add_argument(
             "--config", type=str, help=t("Path to the configuration file")
+        )
+        parser.add_argument(
+            "--volume",
+            type=int,
+            help=t("Volume number in the catalog (1-based, applies to each book)"),
         )
         parser.add_argument(
             "--start",
@@ -134,6 +140,9 @@ class DownloadCmd(Command):
         if not books:
             ui.warn(t("No book IDs provided. Exiting."))
             return
+
+        if args.volume is not None:
+            books = [replace(book, volume=args.volume) for book in books]
 
         ui.setup_logging(
             log_dir=adapter.get_log_dir(),

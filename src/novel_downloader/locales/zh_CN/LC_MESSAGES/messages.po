@@ -875,6 +875,11 @@ msgstr "起始章节 ID (仅对第一本书生效)"
 msgid "End chapter ID (applies only to the first book)"
 msgstr "结束章节 ID (仅对第一本书生效)"
 
+#: src\novel_downloader\apps\cli\commands\download.py:47
+#: src\novel_downloader\apps\cli\commands\export.py:50
+msgid "Volume number in the catalog (1-based, applies to each book)"
+msgstr "目录中的卷序号 (从 1 开始, 对每本书生效)"
+
 #: src\novel_downloader\apps\cli\commands\clean.py:255
 msgid "Cleanup stage (e.g. 'raw', 'cleaned'). Defaults to 'raw'."
 msgstr "清理阶段 (例如 'raw'、'cleaned'), 默认为 'raw'"

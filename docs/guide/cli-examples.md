@@ -60,7 +60,7 @@ Commands:
 **Synopsis**
 
 ```bash
-novel-cli download [-h] [--site SITE] [--config CONFIG] [--start START] [--end END] [--no-export] [book_ids | url]
+novel-cli download [-h] [--site SITE] [--config CONFIG] [--volume N] [--start START] [--end END] [--no-export] [book_ids | url]
 ```
 
 **Options**
@@ -70,6 +70,7 @@ novel-cli download [-h] [--site SITE] [--config CONFIG] [--start START] [--end E
     * 输入书籍/章节 URL (自动解析站点与书籍 ID)
     * 省略时将从配置文件读取 `book_ids`
 * `--site SITE`: 站点键 (如 `qidian`, `b520`, ...), 若直接传入 URL, 可省略
+* `--volume N`: 只下载每本书目录中的第 N 卷 (从 1 开始, 按目录顺序计数), 卷号超出范围时跳过该书。若同时指定章节范围, 在所选卷内筛选。
 * `--start START`: 起始章节**唯一 ID** (仅用于第一个 `book_id`)
 * `--end`: 结束章节**唯一 ID**, **包含** (仅用于第一个 `book_id`)
 * `--no-export`: 仅下载, 不进行导出。启用后将跳过导出步骤
@@ -95,6 +96,9 @@ novel-cli download --site qidian 1010868264
 
 # 只下载部分章节
 novel-cli download --site qidian 1010868264 --start 402902546 --end 406807540
+
+# 只下载并导出哔哩轻小说目录中的第 2 卷, 保留整本书的目录
+novel-cli download --site linovelib 4990 --volume 2
 
 # 仅下载, 跳过导出步骤
 novel-cli download --no-export --site qidian 1010868264
@@ -152,7 +156,7 @@ novel-cli search -s b520 -s n23qb 三体
 **Synopsis**
 
 ```bash
-novel-cli export [-h] [--format FORMAT] [--site SITE] [--config CONFIG] [book_id ...]
+novel-cli export [-h] [--format FORMAT] [--site SITE] [--config CONFIG] [--volume N] [book_id ...]
 ```
 
 **Options**
@@ -161,6 +165,7 @@ novel-cli export [-h] [--format FORMAT] [--site SITE] [--config CONFIG] [book_id
 * `--format FORMAT`: 导出格式: `txt` / `epub`, 默认使用配置文件设定
 * `--site SITE`: 站点键 (如 `b520`, `qidian`, ...), (可选; 若省略则会交互式选择)
 * `--config CONFIG`: 指定配置文件路径 (可选)
+* `--volume N`: 只导出每本书目录中的第 N 卷, 与下载时的卷序号一致。单卷导出会在文件名或目录名中添加 `-vN`, 避免覆盖全书。
 * `--start`: 起始章节 ID, 仅应用于第一本书
 * `--end`: 结束章节 ID, 仅应用于第一本书
 
@@ -174,6 +179,9 @@ novel-cli export --format epub
 
 # 指定站点来源并导出多本书
 novel-cli export --site b520 12345 23456
+
+# 从已有缓存导出第 2 卷
+novel-cli export --site linovelib 4990 --volume 2 --format epub
 
 # 省略 site 和 book_ids, 进入交互模式选择站点和书籍
 novel-cli export

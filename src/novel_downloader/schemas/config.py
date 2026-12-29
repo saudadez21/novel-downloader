@@ -7,8 +7,11 @@ Defines structured configuration models using dataclasses for each
 major component in the novel_downloader pipeline.
 """
 
+import logging
 from dataclasses import dataclass, field
 from typing import Any
+
+from .book import BookInfoDict
 
 
 @dataclass
@@ -95,3 +98,19 @@ class BookConfig:
     start_id: str | None = None
     end_id: str | None = None
     ignore_ids: frozenset[str] = field(default_factory=frozenset)
+    volume: int | None = None
+
+    def select_volume(self, info: BookInfoDict) -> BookInfoDict:
+        """Scope work to a one-based volume without truncating cached metadata."""
+        if self.volume is None:
+            return info
+        volumes = info.get("volumes", [])
+        if not 1 <= self.volume <= len(volumes):
+            logging.getLogger(__name__).warning(
+                "Volume %s unavailable (book=%s, volumes=%d)",
+                self.volume,
+                self.book_id,
+                len(volumes),
+            )
+            return {**info, "volumes": []}
+        return {**info, "volumes": [volumes[self.volume - 1]]}

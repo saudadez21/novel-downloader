@@ -48,7 +48,7 @@ if TYPE_CHECKING:
             book_id: str,
             book_info: BookInfoDict,
             storage: ChapterStorage,
-        ) -> BookInfoDict: ...
+        ) -> None: ...
 
         def _dl_check_restricted(self, raw_pages: list[str]) -> bool: ...
 
@@ -99,16 +99,17 @@ class DownloadMixin:
 
         # ---- metadata ---
         book_info = await self.get_book_info(book_id=book_id)
+        selected = book.select_volume(book_info)
+        if book.volume is not None and not selected["volumes"]:
+            return
         with ChapterStorage(raw_base, filename="chapter.raw.sqlite") as storage:
-            book_info = await self._dl_fix_chapter_ids(
-                book_id,
-                book_info,
-                storage,
-            )
+            await self._dl_fix_chapter_ids(book_id, selected, storage)
+        # Repaired chapter entries are shared with the full catalog.
+        self._save_book_info(book_id, book_info)
 
-        await self._dl_cache_info_images(book_id, book_info)
+        await self._dl_cache_info_images(book_id, selected)
 
-        vols = book_info["volumes"]
+        vols = selected["volumes"]
         plan = self._extract_chapter_ids(vols, start_id, end_id, ignore_set)
         if not plan:
             logger.info(
@@ -299,7 +300,9 @@ class DownloadMixin:
         media_dir = raw_base / "media"
 
         # ---- metadata ---
-        book_info = self._load_book_info(book_id=book_id)
+        book_info = book.select_volume(self._load_book_info(book_id=book_id))
+        if book.volume is not None and not book_info["volumes"]:
+            return
         await self._dl_cache_info_images(book_id, book_info)
 
         vols = book_info["volumes"]
@@ -455,7 +458,7 @@ class DownloadMixin:
         book_id: str,
         book_info: BookInfoDict,
         storage: ChapterStorage,
-    ) -> BookInfoDict:
+    ) -> None:
         """
         Repair missing ``chapterId`` fields in the given book's metadata.
 
@@ -515,9 +518,6 @@ class DownloadMixin:
                 )
                 chap["chapterId"] = next_cid
                 prev_cid = next_cid
-
-        self._save_book_info(book_id, book_info)
-        return book_info
 
     async def _dl_cache_info_images(
         self: "DownloadClientContext",

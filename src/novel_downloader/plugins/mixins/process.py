@@ -158,7 +158,10 @@ class ProcessMixin:
 
         # Extract chapters (range + ignore)
         chap_ids = self._extract_chapter_ids(
-            book_info["volumes"], book.start_id, book.end_id, book.ignore_ids
+            book.select_volume(book_info)["volumes"],
+            book.start_id,
+            book.end_id,
+            book.ignore_ids,
         )
         chap_set = set(chap_ids)
 
