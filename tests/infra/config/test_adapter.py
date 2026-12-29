@@ -162,6 +162,25 @@ def test_get_fetcher_config_site_overrides_general(adapter, sample_config):
     assert fetcher.verify_ssl is True
     assert fetcher.http2 is False
     assert fetcher.user_agent == "site-UA"
+    assert fetcher.proxy == "http://general-proxy"
+    assert fetcher.proxy_user == "g-user"
+    assert fetcher.proxy_pass == "g-pass"
+    assert fetcher.trust_env is True
+
+
+def test_proxy_override_is_local_to_one_site():
+    adapter = ConfigAdapter(
+        {
+            "general": {"proxy": "http://127.0.0.1:8080"},
+            "sites": {"b520": {"proxy": "http://127.0.0.1:8081"}},
+        }
+    )
+    assert (
+        adapter.get_client_config("b520").fetcher_cfg.proxy == "http://127.0.0.1:8081"
+    )
+    assert (
+        adapter.get_client_config("other").fetcher_cfg.proxy == "http://127.0.0.1:8080"
+    )
 
 
 def test_get_fetcher_config_defaults_when_missing(tmp_path):
@@ -174,6 +193,8 @@ def test_get_fetcher_config_defaults_when_missing(tmp_path):
     assert fetcher.cache_dir == "./novel_cache"
     assert fetcher.backend == "aiohttp"
     assert fetcher.locale_style == "simplified"
+    assert fetcher.proxy is None
+    assert fetcher.trust_env is False
 
 
 # ---------------------------------------------------------------------------

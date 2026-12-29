@@ -22,6 +22,8 @@ backend = "aiohttp"                # aiohttp / httpx / curl_cffi
 locale_style = "simplified"        # simplified / traditional
 login_required = false
 # http2 = false
+# proxy = "http://127.0.0.1:8080"  # 按实际地址修改，也可单独写在 [sites.<site>] 下
+# trust_env = false                # 是否让 HTTP 后端读取环境配置
 # impersonate = "chrome"
 
 # 输出文件格式及相关选项
