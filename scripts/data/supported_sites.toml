@@ -13,7 +13,7 @@ tags = ["原创", "男性向", "阅文"]
 
 [sites.qidian.supports]
 volumes = "yes"  # yes / no / partial / external
-images  = "no"
+images  = "partial"
 login   = "yes"
 search  = "yes"
 
@@ -53,6 +53,7 @@ content = """
 [[sites.qidian.notes]]
 title = "其它说明"
 content = """
+* 免费明文章节支持 `aigcc.yuewen.com/imgChapter/` 的插图。TXT 在相应段落保留原图链接，EPUB 在 `include_picture = true` 时嵌入已下载的图片。
 * 若章节出现重复内容，可在 `settings.toml` -> `[sites.qidian]` 中设置 `use_truncation = true`
 * 新章节可能出现字体混淆，可开启 `enable_ocr`
 """

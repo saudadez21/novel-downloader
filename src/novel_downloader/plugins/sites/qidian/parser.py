@@ -10,6 +10,7 @@ import base64
 import json
 import logging
 from html import unescape
+from html.parser import HTMLParser
 from typing import Any
 
 from lxml import html
@@ -29,6 +30,7 @@ from novel_downloader.schemas import (
     BookInfoDict,
     ChapterDict,
     ChapterInfoDict,
+    MediaResource,
     ParserConfig,
     VolumeInfoDict,
 )
@@ -47,6 +49,51 @@ QD_ASSETS: list[AssetSpec] = [
         "filename": "4819793b.qeooxh.js",
     }
 ]
+
+
+class _IllustratedChapter(HTMLParser):
+    """Collect plain paragraphs and the positions of Qidian illustrations."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.lines: list[str] = []
+        self.images: list[MediaResource] = []
+        self._text: list[str] = []
+
+    def _flush(self) -> None:
+        for line in "".join(self._text).splitlines():
+            if text := line.strip():
+                self.lines.append(text)
+        self._text.clear()
+
+    def handle_data(self, data: str) -> None:
+        self._text.append(data)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("p", "br"):
+            self._flush()
+        elif tag == "img":
+            attributes = dict(attrs)
+            src = (attributes.get("src") or "").strip()
+            if not src.startswith("https://aigcc.yuewen.com/imgChapter/"):
+                return
+            self._flush()
+            self.images.append(
+                {
+                    "type": "image",
+                    "url": src,
+                    "alt": attributes.get("alt") or "",
+                    "paragraph_index": len(self.lines),
+                }
+            )
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "p":
+            self._flush()
+
+    def close(self) -> None:
+        super().close()
+        self._flush()
 
 
 @registrar.register_parser()
@@ -238,6 +285,7 @@ class QidianParser(YuewenQDFontMixin, BaseParser):
         }
 
         # Parse chapter content
+        images: list[MediaResource] = []
         if encrypted:
             chapter_text, refl_list, resources = self._parse_font_encrypted(
                 raw_html=raw_html,
@@ -249,10 +297,18 @@ class QidianParser(YuewenQDFontMixin, BaseParser):
                     extra["refl_list"] = refl_list
                 if resources:
                     extra["resources"] = resources
+        elif not self._is_vip(chapter_info) and "<img" in raw_html.lower():
+            illustrated = _IllustratedChapter()
+            illustrated.feed(raw_html)
+            illustrated.close()
+            chapter_text = "\n".join(illustrated.lines)
+            images = illustrated.images
+            if images:
+                extra["resources"] = images
         else:
             chapter_text = self._parse_normal(raw_html)
 
-        if not chapter_text:
+        if not chapter_text and not images:
             logger.warning(
                 "qidian parser: empty content after decryption/font-mapping (chapter=%s)",  # noqa: E501
                 chapter_id,
