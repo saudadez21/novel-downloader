@@ -118,6 +118,10 @@ OCR 功能依赖 `PaddleOCR` 及其模型, 请参考安装指南:
 | `filename_template`           | `str`       | `"{title}_{author}"`  | 文件名模板                                  |
 | `include_picture`             | `bool`      | `true`                | 是否嵌入章节中的图片 (可能增加文件体积)       |
 
+要导出 Markdown，在 `[general.output]` 下设置 `formats = ["md"]`。也可以使用
+`formats = ["txt", "md"]` 同时保留纯文本。整本导出时，书名是一级标题，章名是二级标题，
+卷名加粗显示。单章导出时，章名是一级标题。
+
 #### 调试子节
 
 | 参数名                | 类型    | 默认值             | 说明                                  |

@@ -22,7 +22,7 @@ Supports resumable crawling, multi-format exporting, text processing pipeline, C
 * Asynchronous and high-performance crawling
 * Resumable downloads (checkpoint recovery)
 * Pluggable HTTP backends: `aiohttp`, `httpx`, `curl_cffi`
-* Export to TXT, EPUB, and HTML
+* Export to TXT, EPUB, HTML, and Markdown (`md`)
 * Text processing pipeline: ad removal, zh conversion, translation, etc.
 * Optional support for image chapters and obfuscated content
 * Plugin system for site parsers, exporters, and processing pipelines

@@ -29,6 +29,7 @@ login_required = false
 formats = [
   "txt",
   "epub",
+#   "md",
 #   "html",
 ]
 append_timestamp = true            # 在文件名中追加时间戳

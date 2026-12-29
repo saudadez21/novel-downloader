@@ -23,26 +23,26 @@ from novel_downloader.infra.i18n import t
 from ..components import navbar
 from ..services import setup_dialog
 
-_EXTS = {"txt", "epub"}
+_EXTS = {"txt", "epub", "md"}
 _OUTPUT_DIR = Path(get_config_value(["general", "output_dir"], "./downloads"))
 _PAGE_SIZE = 20
 _PAGER_WIDTH = 9
 
 SortKey = Literal["name", "mtime"]
 SortOrder = Literal["asc", "desc"]
-TypeFilter = Literal["All", "txt", "epub"]
+TypeFilter = Literal["All", "txt", "epub", "md"]
 
 
 @dataclass(frozen=True)
 class FileItem:
     path: Path
     name: str
-    ext: str  # 'txt' or 'epub'
+    ext: str  # 'txt', 'epub' or 'md'
     mtime: float
 
 
 def _scan_files() -> list[FileItem]:
-    """Scan the output directory for txt/epub files."""
+    """Scan the output directory for supported export files."""
     try:
         it = os.scandir(_OUTPUT_DIR)
     except FileNotFoundError:
@@ -94,7 +94,7 @@ def _render_file_card(item: FileItem) -> None:
     with ui.card().classes("w-full"), ui.row().classes("items-start gap-4"):
         if item.ext == "epub":
             ui.icon("menu_book").classes("text-4xl")
-        else:  # txt
+        else:  # txt, md
             ui.icon("description").classes("text-4xl")
 
         # Meta & actions
@@ -136,7 +136,7 @@ def page_history() -> None:
             ui.label(t("Type")).classes("text-sm text-caption")
             type_sel = (
                 ui.select(
-                    ["All", "txt", "epub"],
+                    ["All", "txt", "epub", "md"],
                     value=type_filter,
                     with_input=False,
                 )
