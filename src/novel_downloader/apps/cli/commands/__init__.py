@@ -12,6 +12,7 @@ from .clean import CleanCmd
 from .config import ConfigCmd
 from .download import DownloadCmd
 from .export import ExportCmd
+from .manage import ManageCmd
 from .search import SearchCmd
 
-commands = [CleanCmd, ConfigCmd, DownloadCmd, ExportCmd, SearchCmd]
+commands = [CleanCmd, ConfigCmd, DownloadCmd, ExportCmd, ManageCmd, SearchCmd]
