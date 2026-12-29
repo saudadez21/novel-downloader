@@ -24,7 +24,26 @@
 | `fetch_inaccessible` | `bool`  | `false`           | 是否尝试获取未订阅章节                        |
 | `backend`            | `str`   | `"aiohttp"`       | 全局 HTTP 请求后端, 可选 `"aiohttp"`, `"httpx"`, `"curl_cffi"` |
 | `http2`              | `bool`  | `true`            | 仅对 `httpx` 生效, 启用 HTTP/2 支持           |
+| `proxy`              | `str`   | 未设置             | HTTP 代理地址, 包含协议和端口                 |
+| `proxy_user`         | `str`   | 未设置             | 代理需要认证时填写的用户名                    |
+| `proxy_pass`         | `str`   | 未设置             | 与 `proxy_user` 一起设置的代理密码             |
+| `trust_env`          | `bool`  | `false`           | 将读取环境配置的选项传给 HTTP 后端, 具体行为取决于后端 |
 | `impersonate`        | `str/None` | `None`         | 仅对 `curl_cffi` 生效, 启用浏览器指纹仿真模式  |
+
+**HTTP 代理**
+
+在 `settings.toml` 已有的 `[general]` 中添加 `proxy`，地址和端口需替换为实际使用的代理。只想为一个站点设置代理时，直接写在对应的 `[sites.<site>]` 中即可。
+
+```toml
+[general]
+proxy = "http://127.0.0.1:8080"
+
+[sites.b520]
+# 此站点使用另一个代理
+proxy = "http://127.0.0.1:8081"
+```
+
+站点配置逐项覆盖全局配置。如果不同代理使用不同的认证信息，请在各自的站点下分别配置 `proxy_user` 和 `proxy_pass`。分享配置示例前请移除认证信息。
 
 **站点压力与 503**
 
