@@ -17,7 +17,7 @@ tags:
 * 语言: 简体中文
 * 站点状态: :green_circle: Active
 * 支持分卷: :material-check: 是
-* 支持插图: :material-close: 否
+* 支持插图: :material-help-circle: 部分支持
 * 支持登录: :material-check: 是
 * 支持搜索: :material-check: 是
 
@@ -66,5 +66,6 @@ https://www.qidian.com/chapter/1010868264/405976997/
 
 ## 其它说明
 
+* 免费明文章节支持 `aigcc.yuewen.com/imgChapter/` 的插图。TXT 在相应段落保留原图链接，EPUB 在 `include_picture = true` 时嵌入已下载的图片。
 * 若章节出现重复内容，可在 `settings.toml` -> `[sites.qidian]` 中设置 `use_truncation = true`
 * 新章节可能出现字体混淆，可开启 `enable_ocr`

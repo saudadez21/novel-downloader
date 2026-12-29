@@ -122,6 +122,21 @@ class QidianClient(CommonClient):
                     )
         return None
 
+    def _xp_txt_chapter(self, chap_title: str | None, chap: ChapterDict) -> str:
+        """Insert links at the same paragraph boundaries used by the EPUB."""
+        images = [
+            r
+            for r in chap.get("extra", {}).get("resources", [])
+            if r.get("type") == "image" and r.get("url")
+        ]
+        if images:
+            lines = chap["content"].splitlines()
+            # Insert backwards to preserve positions and adjacent image order.
+            for image in reversed(images):
+                lines.insert(image.get("paragraph_index", len(lines)), image["url"])
+            chap = {**chap, "content": "\n".join(lines)}
+        return super()._xp_txt_chapter(chap_title, chap)
+
     def _xp_txt_extras(self, extras: dict[str, Any]) -> str:
         """
         render "作者说" for TXT:
