@@ -87,7 +87,7 @@ class ExportHtmlMixin:
         book_info = self._load_book_info(book_id, stage=stage)
 
         # --- Filter volumes & chapters ---
-        orig_vols = book_info.get("volumes", [])
+        orig_vols = book.select_volume(book_info).get("volumes", [])
         vols = self._filter_volumes(orig_vols, start_id, end_id, ignore_set)
         if not vols:
             logger.info(
@@ -116,7 +116,7 @@ class ExportHtmlMixin:
 
         # --- Compile columes ---
         with ChapterStorage(raw_base, filename=f"chapter.{stage}.sqlite") as storage:
-            for v_idx, vol in enumerate(vols, start=1):
+            for v_idx, vol in enumerate(vols, start=book.volume or 1):
                 vol_title = vol.get("volume_name") or f"卷 {v_idx}"
 
                 curr_vol = HtmlVolume(

@@ -38,6 +38,8 @@ class CleanupMixin:
         :param remove_all: If True, remove the entire book folder.
         :param stage: Which stage/version of raw data to remove.
         """
+        if book.volume is not None:
+            raise ValueError("Cleanup does not support a volume selection")
         if remove_all:
             book_dir = self._raw_data_dir / book.book_id
             if book_dir.exists():

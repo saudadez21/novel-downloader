@@ -93,7 +93,7 @@ class ExportEpubMixin:
         book_info = self._load_book_info(book_id, stage=stage)
 
         # --- Filter volumes & chapters ---
-        orig_vols = book_info.get("volumes", [])
+        orig_vols = book.select_volume(book_info).get("volumes", [])
         vols = self._filter_volumes(orig_vols, start_id, end_id, ignore_set)
         if not vols:
             logger.info(
@@ -112,7 +112,7 @@ class ExportEpubMixin:
         # --- Compile columes ---
         outputs: list[Path] = []
         with ChapterStorage(raw_base, filename=f"chapter.{stage}.sqlite") as storage:
-            for v_idx, vol in enumerate(vols, start=1):
+            for v_idx, vol in enumerate(vols, start=book.volume or 1):
                 vol_title = vol.get("volume_name") or f"卷 {v_idx}"
 
                 vol_cover = self._resolve_image_path(media_dir, vol.get("volume_cover"))
@@ -223,7 +223,7 @@ class ExportEpubMixin:
         book_info = self._load_book_info(book_id, stage=stage)
 
         # --- Filter volumes & chapters ---
-        orig_vols = book_info.get("volumes", [])
+        orig_vols = book.select_volume(book_info).get("volumes", [])
         vols = self._filter_volumes(orig_vols, start_id, end_id, ignore_set)
         if not vols:
             logger.info(
@@ -249,13 +249,13 @@ class ExportEpubMixin:
             subject=book_info.get("tags", []),
             serial_status=book_info.get("serial_status", ""),
             word_count=book_info.get("word_count", ""),
-            uid=f"{self._site}_{book_id}",
+            uid=f"{self._site}_{book_id}" + (f"_v{book.volume}" if book.volume else ""),
         )
 
         # --- Compile columes ---
         seen_cids: set[str] = set()
         with ChapterStorage(raw_base, filename=f"chapter.{stage}.sqlite") as storage:
-            for v_idx, vol in enumerate(vols, start=1):
+            for v_idx, vol in enumerate(vols, start=book.volume or 1):
                 vol_title = vol.get("volume_name") or f"卷 {v_idx}"
 
                 vol_cover = self._resolve_image_path(media_dir, vol.get("volume_cover"))

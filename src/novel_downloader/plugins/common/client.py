@@ -5,6 +5,7 @@ novel_downloader.plugins.common.client
 """
 
 import logging
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -105,6 +106,11 @@ class CommonClient(
         :return: A mapping from format name to the resulting file path.
         """
         cfg = cfg or ExporterConfig()
+        if book.volume is not None:
+            # A suffix can be truncated when a long filename is sanitized.
+            cfg = replace(
+                cfg, filename_template=f"v{book.volume}-{cfg.filename_template}"
+            )
         formats = formats or ["epub"]
         results: dict[str, list[Path]] = {}
 

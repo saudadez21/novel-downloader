@@ -6,6 +6,7 @@ novel_downloader.apps.cli.commands.export
 """
 
 from argparse import ArgumentParser, Namespace
+from dataclasses import replace
 from pathlib import Path
 
 from novel_downloader.apps.cli import prompts, ui
@@ -42,6 +43,11 @@ class ExportCmd(Command):
         )
         parser.add_argument(
             "--config", type=str, help=t("Path to the configuration file")
+        )
+        parser.add_argument(
+            "--volume",
+            type=int,
+            help=t("Volume number in the catalog (1-based, applies to each book)"),
         )
         parser.add_argument(
             "--start",
@@ -111,6 +117,8 @@ class ExportCmd(Command):
 
         formats = formats or adapter.get_export_fmt(site)
         books = cls._parse_book_args(book_ids, args.start, args.end)
+        if args.volume is not None:
+            books = [replace(book, volume=args.volume) for book in books]
 
         client = registrar.get_client(site, adapter.get_client_config(site))
 
