@@ -165,7 +165,7 @@ novel-cli export [-h] [--format FORMAT] [--site SITE] [--config CONFIG] [--volum
 * `--format FORMAT`: 导出格式: `txt` / `epub`, 默认使用配置文件设定
 * `--site SITE`: 站点键 (如 `b520`, `qidian`, ...), (可选; 若省略则会交互式选择)
 * `--config CONFIG`: 指定配置文件路径 (可选)
-* `--volume N`: 只导出每本书目录中的第 N 卷, 与下载时的卷序号一致。单卷导出会在文件名或目录名中添加 `-vN`, 避免覆盖全书。
+* `--volume N`: 只导出每本书目录中的第 N 卷, 与下载时的卷序号一致。单卷导出会在文件名或目录名开头添加 `vN-`, 避免覆盖全书。
 * `--start`: 起始章节 ID, 仅应用于第一本书
 * `--end`: 结束章节 ID, 仅应用于第一本书
 

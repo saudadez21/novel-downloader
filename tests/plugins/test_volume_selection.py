@@ -100,11 +100,25 @@ def test_export_does_not_replace_whole_book(client):
     book = BookConfig("1", volume=2, ignore_ids=frozenset({"c"}))
     (whole,) = client.export_book(BookConfig("1"), cfg, formats=["txt"])["txt"]
     (part,) = client.export_book(book, cfg, formats=["txt"])["txt"]
-    assert part.stem == whole.stem + "-v2"
+    assert part.stem == "v2-" + whole.stem
     assert "Apple" in whole.read_text(encoding="utf-8")
     text = part.read_text(encoding="utf-8")
     assert "Banana" in text and "Cherry" not in text and "Apple" not in text
     assert cfg.filename_template == "{title}_{author}"
+
+
+@pytest.mark.parametrize("fmt", ["txt", "epub", "html"])
+def test_long_book_name_keeps_volume_output_separate(client, fmt):
+    info = client._load_book_info("1")
+    info["book_name"] = "X" * 252
+    client._save_book_info("1", info)
+    cfg = ExporterConfig(append_timestamp=False)
+    (whole,) = client.export_book(BookConfig("1"), cfg, formats=[fmt])[fmt]
+    original = whole / "index.html" if fmt == "html" else whole
+    before = original.read_bytes()
+    (part,) = client.export_book(BookConfig("1", volume=2), cfg, formats=[fmt])[fmt]
+    assert part != whole
+    assert original.read_bytes() == before
 
 
 @pytest.mark.parametrize("mode", ["book", "volume"])

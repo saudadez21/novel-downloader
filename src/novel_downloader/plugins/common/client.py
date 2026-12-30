@@ -107,8 +107,9 @@ class CommonClient(
         """
         cfg = cfg or ExporterConfig()
         if book.volume is not None:
+            # A suffix can be truncated when a long filename is sanitized.
             cfg = replace(
-                cfg, filename_template=f"{cfg.filename_template}-v{book.volume}"
+                cfg, filename_template=f"v{book.volume}-{cfg.filename_template}"
             )
         formats = formats or ["epub"]
         results: dict[str, list[Path]] = {}
